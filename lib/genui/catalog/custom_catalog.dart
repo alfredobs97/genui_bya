@@ -8,6 +8,7 @@ import 'widgets/interactive_map_placeholder_widget.dart';
 import 'widgets/weather_forecast_widget.dart';
 import 'widgets/quick_stats_widget.dart';
 import 'widgets/local_tips_widget.dart';
+import 'widgets/template_custom_widget.dart';
 
 /// Catalog of custom components created for the City Explorer workshop.
 class CityExplorerCatalog {
@@ -319,6 +320,41 @@ class CityExplorerCatalog {
           title: data['title']?.toString() ?? 'Local Insider Tips',
           tips: tips,
         );
+      },
+    ),
+
+    // 8. TemplateCustomWidget (Template placeholder for developers to build custom widgets)
+    //
+    // A CatalogItem represents a bridge between JSON payloads from the LLM and native Flutter Widgets.
+    // It has three main elements:
+    // - name: The identifier the LLM uses to specify this widget.
+    // - dataSchema: The structural JSON schema definition that validates LLM outputs before construction.
+    // - widgetBuilder: The function that retrieves the JSON data and builds the corresponding Flutter widget.
+    CatalogItem(
+      // The identifier that the LLM must match to render this widget.
+      name: 'TemplateCustomWidget',
+      
+      // The schema structure describing all acceptable parameters.
+      // This schema is automatically appended to the LLM system prompt via the PromptBuilder.
+      dataSchema: s.S.object(
+        properties: {
+          'title': s.S.string(
+            description: 'The title or text to display inside the template widget.',
+          ),
+        },
+        required: ['title'],
+      ),
+      
+      // Extracts properties from the context.data JSON payload and builds the widget.
+      widgetBuilder: (context) {
+        // Retrieve parameters as a JSON Map.
+        final data = context.data as Map<String, dynamic>;
+        
+        // Safely extract and parse required values.
+        final title = data['title']?.toString() ?? 'Template Placeholder';
+        
+        // Return the native Flutter widget.
+        return TemplateCustomWidget(title: title);
       },
     ),
   ];
