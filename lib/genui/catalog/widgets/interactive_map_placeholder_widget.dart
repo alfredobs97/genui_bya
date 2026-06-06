@@ -15,10 +15,10 @@ class MapPin {
 
   factory MapPin.fromJson(Map<String, dynamic> json) {
     return MapPin(
-      title: json['title'] ?? '',
-      description: json['description'] ?? '',
-      x: (json['x'] ?? 0.5).toDouble(),
-      y: (json['y'] ?? 0.5).toDouble(),
+      title: json['title']?.toString() ?? 'Point of Interest',
+      description: json['description']?.toString() ?? '',
+      x: double.tryParse(json['x']?.toString() ?? '0.5') ?? 0.5,
+      y: double.tryParse(json['y']?.toString() ?? '0.5') ?? 0.5,
     );
   }
 }
@@ -57,23 +57,27 @@ class InteractiveMapPlaceholderWidget extends StatelessWidget {
           child: SizedBox(
             height: 200,
             width: double.infinity,
-            child: Stack(
-              children: [
-                // Mapa estilizado (imagen abstracta de fondo simulando cuadrícula urbana)
-                Positioned.fill(
-                  child: Container(
-                    color: const Color(0xFFE8ECEF),
-                    child: CustomPaint(painter: MapGridPainter()),
-                  ),
-                ),
-                // Pines dinámicos
-                ...pins.map((pin) {
-                  return Positioned(
-                    left:
-                        pin.x *
-                        300, // Multiplicador de escala simplificado para la demo
-                    top: pin.y * 150,
-                    child: GestureDetector(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return Stack(
+                  children: [
+                    // Mapa estilizado (imagen abstracta de fondo simulando cuadrícula urbana)
+                    Positioned.fill(
+                      child: Container(
+                        color: const Color(0xFFE8ECEF),
+                        child: CustomPaint(painter: MapGridPainter()),
+                      ),
+                    ),
+                    // Pines dinámicos
+                    ...pins.map((pin) {
+                      // Clamp coordinates between 0 and 1 to prevent overflow
+                      final clampedX = pin.x.clamp(0.0, 1.0);
+                      final clampedY = pin.y.clamp(0.0, 1.0);
+
+                      return Positioned(
+                        left: clampedX * (constraints.maxWidth - 48),
+                        top: clampedY * (constraints.maxHeight - 48),
+                        child: GestureDetector(
                       onTap: () {
                         if (onPinTap != null) onPinTap!(pin);
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -129,9 +133,11 @@ class InteractiveMapPlaceholderWidget extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
-          ),
+            );
+          },
         ),
+      ),
+    ),
       ],
     );
   }

@@ -17,13 +17,13 @@ class HighlightItem {
 
   factory HighlightItem.fromJson(Map<String, dynamic> json) {
     return HighlightItem(
-      title: json['title'] ?? '',
+      title: json['title']?.toString() ?? 'Highlight',
       imageUrl:
-          json['imageUrl'] ??
+          json['imageUrl']?.toString() ??
           'https://images.unsplash.com/photo-1507525428034-b723cf961d3e',
-      rating: (json['rating'] ?? 0.0).toDouble(),
-      category: json['category'] ?? '',
-      description: json['description'] ?? '',
+      rating: double.tryParse(json['rating']?.toString() ?? '0.0') ?? 0.0,
+      category: json['category']?.toString() ?? 'General',
+      description: json['description']?.toString() ?? '',
     );
   }
 }
@@ -83,11 +83,47 @@ class HighlightCarouselWidget extends StatelessWidget {
                             height: 120,
                             width: double.infinity,
                             fit: BoxFit.cover,
+                            loadingBuilder: (context, child, loadingProgress) {
+                              if (loadingProgress == null) return child;
+                              return Container(
+                                height: 120,
+                                color: Colors.grey[200],
+                                child: Center(
+                                  child: CircularProgressIndicator(
+                                    value:
+                                        loadingProgress.expectedTotalBytes !=
+                                                null
+                                            ? loadingProgress
+                                                    .cumulativeBytesLoaded /
+                                                loadingProgress
+                                                    .expectedTotalBytes!
+                                            : null,
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                              );
+                            },
                             errorBuilder: (context, error, stackTrace) =>
                                 Container(
                                   height: 120,
                                   color: Colors.grey[300],
-                                  child: const Icon(Icons.broken_image),
+                                  child: const Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.broken_image,
+                                        color: Colors.grey,
+                                      ),
+                                      SizedBox(height: 4),
+                                      Text(
+                                        'Image error',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          color: Colors.grey,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                           ),
                         ),

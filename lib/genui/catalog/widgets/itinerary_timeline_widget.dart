@@ -13,9 +13,9 @@ class TimelineStep {
 
   factory TimelineStep.fromJson(Map<String, dynamic> json) {
     return TimelineStep(
-      time: json['time'] ?? '',
-      title: json['title'] ?? '',
-      description: json['description'] ?? '',
+      time: json['time']?.toString() ?? 'TBD',
+      title: json['title']?.toString() ?? 'Activity',
+      description: json['description']?.toString() ?? '',
     );
   }
 }
@@ -32,6 +32,9 @@ class ItineraryTimelineWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (steps.isEmpty) {
+      return const SizedBox.shrink();
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
